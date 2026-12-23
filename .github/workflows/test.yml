@@ -76,7 +76,13 @@ jobs:
         run: |
           curl --fail --location --silent --show-error --output godot.zip \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_${{ matrix.archive }}.zip"
-          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          mkdir "$RUNNER_TEMP/godot"
+          # Windows runners have no unzip, but Windows' own tar opens zips; Git Bash's doesn't.
+          if [ "$RUNNER_OS" = Windows ]; then
+            "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf godot.zip -C "$RUNNER_TEMP/godot"
+          else
+            unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          fi
           echo "GODOT=$RUNNER_TEMP/godot/${{ matrix.binary }}" >> "$GITHUB_ENV"
       # Importing builds the class name cache the scripts need; it can report errors about
       # the editor that don't matter here, so only the test run decides the result.
